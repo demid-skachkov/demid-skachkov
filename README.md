@@ -37,6 +37,12 @@
   <img src="./assets/how-i-work.svg" width="100%" alt="Test run: four checks passed, automation is an expected fail because I am still learning.">
 </p>
 
+### 🧪 Project to look at
+
+**[saucedemo-tests](https://github.com/demid-skachkov/saucedemo-tests)** [![tests](https://github.com/demid-skachkov/saucedemo-tests/actions/workflows/tests.yml/badge.svg)](https://github.com/demid-skachkov/saucedemo-tests/actions/workflows/tests.yml)
+
+A demo shop tested both ways: 🤖 UI autotests that run on every push, and ✍️ a checklist, test cases and bug reports.
+
 ### 🤖 AI in my testing
 
 I pair two agents, **Claude Code** and **Codex**:
