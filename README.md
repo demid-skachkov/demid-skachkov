@@ -21,6 +21,14 @@
 
 ---
 
+### 🧪 Projects
+
+| Project | What is inside | Stack | Now |
+|---|---|---|---|
+| 🛒 **[saucedemo-tests](https://github.com/demid-skachkov/saucedemo-tests)** | UI autotests of a shop, checklist, test cases, bug reports, [live Allure report](https://demid-skachkov.github.io/saucedemo-tests/) | Playwright, pytest, Page Object | [![tests](https://github.com/demid-skachkov/saucedemo-tests/actions/workflows/tests.yml/badge.svg)](https://github.com/demid-skachkov/saucedemo-tests/actions/workflows/tests.yml) |
+| 🔌 **[booking-api-tests](https://github.com/demid-skachkov/booking-api-tests)** | API autotests, contract and access checks, Postman collection | requests, pytest, Postman, Newman | [![tests](https://github.com/demid-skachkov/booking-api-tests/actions/workflows/tests.yml/badge.svg)](https://github.com/demid-skachkov/booking-api-tests/actions/workflows/tests.yml) |
+| 🗄️ **[sql-for-qa](https://github.com/demid-skachkov/sql-for-qa)** | Nine SQL checks that find broken data: double payments, wrong totals, lost refunds | SQL, SQLite, pytest | [![tests](https://github.com/demid-skachkov/sql-for-qa/actions/workflows/tests.yml/badge.svg)](https://github.com/demid-skachkov/sql-for-qa/actions/workflows/tests.yml) |
+
 ### 🔎 Where I look for bugs
 
 | Layer | What I check | With |
@@ -36,12 +44,6 @@
 <p align="center">
   <img src="./assets/how-i-work.svg" width="100%" alt="Test run: four checks passed, automation is an expected fail because I am still learning.">
 </p>
-
-### 🧪 Project to look at
-
-**[saucedemo-tests](https://github.com/demid-skachkov/saucedemo-tests)** [![tests](https://github.com/demid-skachkov/saucedemo-tests/actions/workflows/tests.yml/badge.svg)](https://github.com/demid-skachkov/saucedemo-tests/actions/workflows/tests.yml)
-
-A demo shop tested both ways: 🤖 UI autotests that run on every push, and ✍️ a checklist, test cases and bug reports.
 
 ### 🤖 AI in my testing
 
