@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://t.me/demi_workolny"><img src="https://img.shields.io/badge/Telegram-@demi__workolny-2CA5E0?style=for-the-badge&logo=telegram&logoColor=white" alt="Telegram"></a>
+  <a href="https://t.me/demi_workonly"><img src="https://img.shields.io/badge/Telegram-@demi__workonly-2CA5E0?style=for-the-badge&logo=telegram&logoColor=white" alt="Telegram"></a>
   <a href="https://www.linkedin.com/in/demid-skachkov"><img src="https://img.shields.io/badge/LinkedIn-demid--skachkov-8b7cf6?style=for-the-badge" alt="LinkedIn"></a>
 </p>
 
