@@ -7,23 +7,43 @@ W,H,C=1200,360,24
 BG,INK,AMBER,PINK,MINT,VIOLET,RED='#0d1117','#e8e6f5','#ffb454','#ff8fb8','#5eead4','#8b7cf6','#ff5d6c'
 MONO="ui-monospace,'Cascadia Code',Consolas,Menlo,monospace"
 
-# ---------- header: snake hunting bugs in the QA rain ----------
-WAY=[(2,8),(10,8),(10,11),(18,11),(18,8),(27,8),(27,3),(34,3),(34,6),(41,6),(41,2),(46,2),
-     (46,11),(38,11),(38,9),(31,9),(31,12),(14,12),(14,13),(2,13),(2,8)]
-dist=[0]
-for a,b in zip(WAY,WAY[1:]): dist.append(dist[-1]+abs(a[0]-b[0])+abs(a[1]-b[1]))
-L=dist[-1]; SPEED=7.5; T=round(L/SPEED,2); STEP=T/L
-def at(d):
-    d%=L
-    for i in range(len(WAY)-1):
-        if dist[i]<=d<=dist[i+1]:
-            (x0,y0),(x1,y1)=WAY[i],WAY[i+1]; f=(d-dist[i])/(dist[i+1]-dist[i])
-            return x0+(x1-x0)*f,y0+(y1-y0)*f
-BUGS=[9,22,35,47,58,74,91,107]; BASE=5; N=BASE+len(BUGS)
-STILL=66  # head position in the static (reduced-motion) frame
+# ---------- header: a cat hunting bugs in the QA rain ----------
+GROUND=336; HEAD=38                      # HEAD: how far the nose is ahead of the cat's centre
+RACKS=[(515,86,252),(700,90,206),(900,90,156),(1075,90,232)]   # x, width, top
+top=[(x+w/2,y) for x,w,y in RACKS]
+pos=[]; state=[]; flip=[]; caught=[]; now=0.0
+def put(x,y): pos.append((now,x,y))
+def pose(p):
+    if not state or state[-1][1]!=p: state.append((now,p))
+def walk(x,v,bugs=()):
+    global now
+    x0,y0=pos[-1][1:]; d=1 if x>x0 else -1; flip.append((now,d)); pose('walk')
+    for bx in bugs: caught.append((now+abs(bx-d*HEAD-x0)/v,bx,y0-15))
+    now+=abs(x-x0)/v; put(x,y0)
+def jump(x,y,h=62,sec=.72,bug=None):
+    global now
+    x0,y0=pos[-1][1:]; t0=now; flip.append((now,1 if x>x0 else -1)); pose('jump')
+    for k in range(1,11):
+        f=k/10; now=t0+sec*f; put(x0+(x-x0)*f, y0+(y-y0)*f-4*h*f*(1-f))
+    if bug: caught.append((t0+sec*bug,pos[-11+round(bug*10)][1]+HEAD,pos[-11+round(bug*10)][2]-48))
+def rest(sec,p='sit'):
+    global now
+    pose(p); now+=sec; put(*pos[-1][1:])
+put(100,GROUND); rest(1.0)
+walk(425,200,[255]); jump(*top[0],bug=.6); rest(.12,'walk')
+jump(*top[1]); caught.append((now,top[1][0]+HEAD,top[1][1]-15)); rest(.15,'walk')
+jump(*top[2],bug=.5); rest(.55)
+jump(*top[3],h=40); caught.append((now,top[3][0]+HEAD,top[3][1]-15)); rest(.2,'walk')
+jump(1010,GROUND,h=46); walk(100,265,[900,660,400]); flip.append((now,1)); rest(2.6)
+T=round(now,2); BUGS=sorted(caught); STILL=BUGS[3][0]+.05
+pc=lambda t:t/T*100
+def at(t):
+    for (t0,x0,y0),(t1,x1,y1) in zip(pos,pos[1:]):
+        if t0<=t<=t1 and t1>t0: f=(t-t0)/(t1-t0); return x0+(x1-x0)*f,y0+(y1-y0)*f
+last=lambda seq,t:[v for u,v in seq if u<=t][-1]
 css=[f"text{{font-family:{MONO}}}"]
-css.append('@keyframes go{'+''.join(f'{d/L*100:.3f}%{{transform:translate({x*C}px,{y*C}px)}}' for d,(x,y) in zip(dist,WAY))+'}')
-css.append(f'.s{{animation:go {T}s linear infinite}}')
+css.append('@keyframes go{'+''.join(f'{pc(t):.2f}%{{transform:translate({x:.1f}px,{y:.1f}px)}}' for t,x,y in pos)+'}')
+css.append(f'.cat{{animation:go {T}s linear infinite}}')
 def sprite(rows,s):
     return ''.join(f'M{x*s} {y*s}h{s}v{s}h-{s}z' for y,r in enumerate(rows) for x,c in enumerate(r) if c=='#')
 BUG=sprite(['#.....#','.#...#.','.#####.','##.#.##','.#####.','#######','.#####.','#.....#'],2.6)
@@ -51,36 +71,59 @@ def ridge(pts,step,col):
     return f'<path d="{d}V{H}z" fill="{col}"/>'
 o.append(ridge([(0,290),(150,235),(260,275),(420,195),(560,262),(700,180),(820,240),(960,165),(1080,235),(1200,205),(1300,205)],12,'#171a33'))
 o.append(ridge([(0,322),(200,290),(380,318),(600,284),(800,316),(1010,280),(1200,312),(1300,312)],12,'#1f2145'))
-# city lights
-o.append(''.join(f'<rect x="{random.randrange(0,W,6)}" y="{random.randrange(326,354,6)}" width="3" height="3" fill="{random.choice([AMBER,PINK,AMBER])}" opacity="{random.uniform(.35,.9):.2f}"/>' for _ in range(70)))
+# city lights and the ground
+o.append(''.join(f'<rect x="{random.randrange(0,W,6)}" y="{random.randrange(306,334,6)}" width="3" height="3" fill="{random.choice([AMBER,PINK,AMBER])}" opacity="{random.uniform(.3,.8):.2f}"/>' for _ in range(64)))
+o.append(f'<rect y="{GROUND}" width="{W}" height="{H-GROUND}" fill="#0f1126"/><rect y="{GROUND}" width="{W}" height="3" fill="#34376a"/>')
+# server racks
+css.append('@keyframes led{0%,60%{opacity:1}61%,100%{opacity:.2}}.d{animation:led step-end infinite}')
+for x,w,y in RACKS:
+    o.append(f'<path d="M{x} {y}h{w}V{GROUND}h-{w}z" fill="#262a54"/><path d="M{x-4} {y}h{w+8}v6h-{w+8}z" fill="#4a4f8c"/>')
+    for r in range(y+14,GROUND-12,18):
+        o.append(f'<rect x="{x+8}" y="{r}" width="{w-16}" height="12" fill="#181b3a"/><rect x="{x+34}" y="{r+5}" width="{w-50}" height="2" fill="#34376a"/>')
+        for q in range(2):
+            o.append(f'<rect class="d" style="animation-duration:{random.uniform(.7,2.6):.2f}s;animation-delay:-{random.uniform(0,3):.2f}s" x="{x+13+q*8}" y="{r+4}" width="4" height="4" fill="{random.choice([MINT,MINT,AMBER])}"/>')
 # bugs -> checks
-for i,b in enumerate(BUGS):
-    x,y=at(b); p=b/L*100
-    css.append(f'@keyframes b{i}{{0%,{p:.2f}%{{opacity:1}}{p+.3:.2f}%,97.5%{{opacity:0}}100%{{opacity:1}}}}@keyframes k{i}{{0%,{p+2:.2f}%{{opacity:0}}{p+5:.2f}%,96%{{opacity:1}}97.5%,100%{{opacity:0}}}}.b{i}{{animation:b{i} {T}s linear infinite}}.k{i}{{animation:k{i} {T}s linear infinite}}')
-    eaten=b<=STILL
-    o.append(f'<g transform="translate({x*C+2.9:.1f} {y*C+2:.1f})"><path class="b{i}" d="{BUG}" fill="{RED}" opacity="{0 if eaten else 1}"/><path class="k{i}" d="{OK}" fill="{MINT}" opacity="{1 if eaten else 0}"/></g>')
-# snake (tail first so the head is on top)
-def mix(a,b,f):
-    a,b=[[int(h[i:i+2],16) for i in (1,3,5)] for h in (a,b)]
-    return '#'+''.join(f'{round(p+(q-p)*f):02x}' for p,q in zip(a,b))
-for k in reversed(range(N)):
-    x,y=at(STILL-k*.92)
-    seg=f'<g class="s" style="transform:translate({x*C:.1f}px,{y*C:.1f}px);animation-delay:-{T-k*.92*STEP:.3f}s">'
-    size=22 if k==0 else 20-(k/N)*5; off=(C-size)/2
-    seg+=f'<rect x="{off:.1f}" y="{off:.1f}" width="{size:.1f}" height="{size:.1f}" rx="5" fill="{mix(AMBER,PINK,k/(N-1))}"/>'
-    if k==0: seg+=f'<rect x="6" y="7" width="5" height="6" fill="{BG}"/><rect x="14" y="7" width="5" height="6" fill="{BG}"/>'
-    seg+='</g>'
-    if k>=BASE:
-        p=BUGS[k-BASE]/L*100
-        css.append(f'@keyframes g{k}{{0%,{p:.2f}%{{opacity:0}}{p+1:.2f}%,97%{{opacity:1}}99%,100%{{opacity:0}}}}.g{k}{{animation:g{k} {T}s linear infinite}}')
-        seg=f'<g class="g{k}" opacity="{1 if BUGS[k-BASE]<=STILL else 0}">{seg}</g>'
-    o.append(seg)
+for i,(t,x,y) in enumerate(BUGS):
+    p=pc(t); done=t<=STILL
+    css.append(f'@keyframes b{i}{{0%,{p:.2f}%{{opacity:1}}{p+.2:.2f}%,98%{{opacity:0}}100%{{opacity:1}}}}@keyframes k{i}{{0%,{p:.2f}%{{opacity:0;transform:none}}{p+1.2:.2f}%{{opacity:1;transform:translateY(-26px)}}97%{{opacity:1;transform:translateY(-26px)}}98%,100%{{opacity:0;transform:translateY(-26px)}}}}.b{i}{{animation:b{i} {T}s linear infinite}}.k{i}{{animation:k{i} {T}s linear infinite}}')
+    o.append(f'<g transform="translate({x-10:.1f} {y-6:.1f})"><path class="b{i}" d="{BUG}" fill="{RED}" opacity="{int(not done)}"/><path class="k{i}" d="{OK}" fill="{MINT}" opacity="{int(done)}"/></g>')
+# the cat: one letter = one pixel
+FUR={'G':'#b7b2d0','D':'#6f6994','W':'#f4f1ff','E':AMBER,'P':PINK,'K':'#1a1730'}
+BODY=[".............G......G.",".............GG....GG.",".............GPGGGGPG.",".G...........GGGDGDGG.",
+      "GG...........GGEKGGEK.","G............GGEKGGEK.","GG.GGGGGGGGGGGGGGGWPW.",".GGGDGGDGGDGGGGGGGWWW.",
+      "..GGDGGDGGDGGGGGG.....","...GDGGDGGDGGWWG......","...GGGGGGGGGGWWG......","...GGWWWWWWWGGGG......"]
+WALK=[BODY+["...GG.GG....GG.GG.....","..GG...GG..GG...GG....","..WW...WW..WW...WW...."],
+      BODY+["....GGGG.....GGGG.....","....GG.G.....G.GG.....","....WW.W.....W.WW....."]]
+JUMP=["..............G......G","..............GG....GG","..............GPGGGGPG","GG............GGGDGDGG",
+      ".GG...........GGEKGGEK","..GG..........GGEKGGEK","...GGGGGGGGGGGGGGGGWPW","....GDGGDGGDGGGGGGGWWW",
+      "....GDGGDGGDGGGGGGGGGG.","...GGDGGDGGDGGWWGG.GGWW","..GGGGGGWWWWWWGG.......",".GGGGG.................",
+      "WWGG..................."]
+SIT0=["...G.......G.....","...GG.....GG.....","...GPG...GPG.....","...GGGDGDGGG.....","...GGGGDGGGG....."]; EYES=["...GEKGGGEKG....."]*2
+SIT1=["...GGGWPWGGG.....","....GWWWWWG......",".....GGGGG.......","....GGWWWGG......","...GDGWWWGDG.....","...GGGWWWGGG.....","..GDGGWWWGGDG...."]
+TAIL=[["..GGGGGWGGGGG....","..GGGGG.GGGGG.GG.","..GWWWG.GWWWGGGG."],["..GGGGGWGGGGG.GG.","..GGGGG.GGGGGGG..","..GWWWG.GWWWGG..."]]
+def pix(rows,s=4.6):
+    w,h=max(map(len,rows))*s,len(rows)*s; out=''
+    for col,fill in FUR.items():
+        d=''.join(f'M{x*s-w/2:.1f} {y*s-h:.1f}h{s}v{s}h-{s}z' for y,r in enumerate(rows) for x,c in enumerate(r) if c==col)
+        if d: out+=f'<path d="{d}" fill="{fill}" shape-rendering="crispEdges"/>'
+    return out
+def steps(name,seq,fmt):
+    css.append(f'@keyframes {name}{{'+''.join(f'{pc(t):.2f}%{{{fmt(v)}}}' for t,v in seq)+f'100%{{{fmt(seq[-1][1])}}}}}.{name}{{animation:{name} {T}s step-end infinite}}')
+steps('flip',flip if flip[0][0]==0 else [(0,1)]+flip,lambda v:f'transform:scaleX({v})')
+for p in ('walk','jump','sit'): steps(p,state,lambda v,p=p:f'opacity:{int(v==p)}')
+css.append('@keyframes f0{0%{opacity:1}50%,100%{opacity:0}}@keyframes f1{0%{opacity:0}50%,100%{opacity:1}}')
+def flick(a,b,sec): return f'<g style="animation:f0 {sec}s step-end infinite">{a}</g><g opacity="0" style="animation:f1 {sec}s step-end infinite">{b}</g>'
+css.append('@keyframes wink{0%{opacity:0}92%,100%{opacity:1}}.wink{animation:wink 2.3s step-end infinite}')
+sit=flick(pix(SIT0+EYES+SIT1+TAIL[0]),pix(SIT0+EYES+SIT1+TAIL[1]),.8)+'<g class="wink" opacity="0">'+pix(['.'*17]*5+['....GG...GG......','....KK...KK......']+['.'*17]*10)+'</g>'
+sx,sy=at(STILL); now_pose=last(state,STILL)
+o.append(f'<g class="cat" style="transform:translate({sx:.1f}px,{sy:.1f}px)"><g class="flip" style="transform:scaleX({last([(0,1)]+flip,STILL)})">'
+  f'<g class="walk" opacity="{int(now_pose=="walk")}">{flick(pix(WALK[0]),pix(WALK[1]),.3)}</g><g class="jump" opacity="{int(now_pose=="jump")}">{pix(JUMP)}</g><g class="sit" opacity="{int(now_pose=="sit")}">{sit}</g></g></g>')
 # title
 o.append(f'<text x="58" y="98" font-size="50" font-weight="700" fill="{INK}">Demid Skachkov</text>')
 o.append(f'<text x="60" y="138" font-size="22" fill="{AMBER}">QA Engineer, Almaty</text>')
 # counter
-marks=[0]+[b/L*100 for b in BUGS]+[97.5]
-still=sum(b<=STILL for b in BUGS)
+marks=[0]+[pc(t) for t,_,_ in BUGS]+[97.5]
+still=sum(t<=STILL for t,_,_ in BUGS)
 for i in range(len(BUGS)+1):
     a,z=marks[i],marks[i+1]
     pre='' if a==0 else f'0%,{a-.01:.2f}%{{opacity:0}}'
@@ -89,7 +132,7 @@ for i in range(len(BUGS)+1):
     msg=f'bugs caught: {i}/{len(BUGS)}' + (', regression passed' if i==len(BUGS) else '')
     o.append(f'<text class="c{i}" x="60" y="172" font-size="17" fill="{MINT if i==len(BUGS) else "#a9a6c9"}" opacity="{int(i==still)}">{msg}</text>')
 css.append('@media (prefers-reduced-motion:reduce){*{animation:none!important}}')
-svg=f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" role="img" aria-label="Demid Skachkov, QA Engineer. A pixel snake catches bugs in a rain of test statuses over night mountains.">
+svg=f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" role="img" aria-label="Demid Skachkov, QA Engineer. A pixel cat jumps over server racks and catches bugs in a rain of test statuses.">
 <style>{"".join(css)}</style>
 <defs><clipPath id="c"><rect width="{W}" height="{H}" rx="14"/></clipPath>
 <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{BG}"/><stop offset="1" stop-color="#1b1740"/></linearGradient>
@@ -118,4 +161,4 @@ h=y+30
 Path('assets/how-i-work.svg').write_text(f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 {h}" role="img" aria-label="Test run about how I work: reads requirements first, reproduces before reporting, checks UI, API, DB and logs, retests neighbouring scenarios: passed. Writes automation every day: expected fail, still learning.">
 <style>{"".join(css)}</style><rect x=".5" y=".5" width="1199" height="{h-1}" rx="14" fill="#12142a" stroke="#2b2d55"/>
 <circle cx="34" cy="28" r="6" fill="{RED}"/><circle cx="54" cy="28" r="6" fill="{AMBER}"/><circle cx="74" cy="28" r="6" fill="{MINT}"/>{"".join(body)}</svg>''',encoding='utf-8')
-print(T,L,Path('assets/header.svg').stat().st_size)
+print(T,len(BUGS),Path('assets/header.svg').stat().st_size)
