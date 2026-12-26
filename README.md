@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./assets/header.svg" width="100%" alt="Demid Skachkov, QA Engineer. A pixel snake catches bugs in a rain of test statuses.">
+  <img src="./assets/header.svg" width="100%" alt="Demid Skachkov, QA Engineer. A pixel cat jumps over server racks and catches bugs.">
 </p>
 
 I test web, mobile and API for products where a bug costs someone money: e-commerce, fintech, online education. Around 3 years in QA, mostly manual, now learning automation.
@@ -30,4 +30,4 @@ I pair two agents, Claude Code and Codex. One runs scenarios and collects eviden
 
 Python, pytest, Playwright, Page Object, Allure.
 
-<sub>The snake and the rain are hand-made SVG: <a href="./build.py">build.py</a> draws them, no external widgets.</sub>
+<sub>The cat, the racks and the rain are hand-made SVG: <a href="./build.py">build.py</a> draws them, no external widgets.</sub>
